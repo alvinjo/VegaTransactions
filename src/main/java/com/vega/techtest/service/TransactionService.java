@@ -39,16 +39,7 @@ public class TransactionService {
         logger.info("Processing transaction request: {}", request.getTransactionId());
 
         // Generate transaction ID if not provided
-        String transactionId = request.getTransactionId();
-        if (transactionId == null || transactionId.trim().isEmpty()) {
-            transactionId = generateTransactionId();
-            request.setTransactionId(transactionId);
-        }
-
-        // Check for duplicate transaction ID
-        if (transactionRepository.existsByTransactionId(transactionId)) {
-            throw new IllegalArgumentException("Transaction ID already exists: " + transactionId);
-        }
+        String transactionId = generateTransactionId();
 
         // Set timestamp if not provided
         if (request.getTimestamp() == null) {
