@@ -36,7 +36,7 @@ public class TransactionService {
      */
     @Transactional
     public TransactionResponse processTransaction(TransactionRequest request) {
-        logger.info("Processing transaction request: {}", request.getTransactionId());
+        logger.info("Processing transaction request for customerId:{}, storeId{}, tillId{}", request.getCustomerId(), request.getStoreId(), request.getTillId());
 
         // Generate transaction ID if not provided
         String transactionId = generateTransactionId();
