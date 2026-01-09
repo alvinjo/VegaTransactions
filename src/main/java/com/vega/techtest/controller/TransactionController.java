@@ -1,6 +1,6 @@
 package com.vega.techtest.controller;
 
-import static com.vega.techtest.utils.Calculator.calculateTotalAmount;
+import static com.vega.techtest.utils.Calculator.calculateAverageAmount;
 
 import com.vega.techtest.dto.TransactionRequest;
 import com.vega.techtest.dto.TransactionResponse;
@@ -10,18 +10,14 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import io.micrometer.core.instrument.DistributionSummary;
 
-import java.math.RoundingMode;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.ZonedDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -196,7 +192,7 @@ public class TransactionController {
         Timer.Sample sample = Timer.start(meterRegistry);
 
         try {
-            List<TransactionResponse> transactions = transactionService.getTransactionsByStore(storeId);
+            List<TransactionResponse> transactions = transactionService.getTransactionsByStoreId(storeId);
             transactionRetrievalCounter.increment();
             sample.stop(transactionRetrievalTimer);
 
@@ -389,7 +385,7 @@ public class TransactionController {
         try {
             logger.info("Calculating transaction statistics for store: {}", storeId);
 
-            List<TransactionResponse> transactions = transactionService.getTransactionsByStore(storeId);
+            List<TransactionResponse> transactions = transactionService.getTransactionsByStoreId(storeId);
 
             if (transactions.isEmpty()) {
                 logger.warn("No transactions found for store: {}", storeId);
@@ -408,7 +404,7 @@ public class TransactionController {
                     .map(TransactionResponse::getTotalAmount)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-            BigDecimal averageAmount = calculateTotalAmount(totalAmount, totalTransactions);
+            BigDecimal averageAmount = calculateAverageAmount(totalAmount, totalTransactions);
 
             logger.info("Store {} statistics - Total transactions: {}, Total amount: {}, Average amount: {}",
                     storeId, totalTransactions, totalAmount, averageAmount);

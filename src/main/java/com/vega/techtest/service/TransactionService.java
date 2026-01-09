@@ -2,7 +2,6 @@ package com.vega.techtest.service;
 
 import com.vega.techtest.dto.TransactionRequest;
 import com.vega.techtest.dto.TransactionResponse;
-import com.vega.techtest.dto.TransactionItemRequest;
 import com.vega.techtest.dto.TransactionItemResponse;
 import com.vega.techtest.entity.TransactionEntity;
 import com.vega.techtest.entity.TransactionItemEntity;
@@ -92,7 +91,7 @@ public class TransactionService {
         TransactionEntity savedTransaction = transactionRepository.save(transaction);
         logger.info("Successfully saved transaction: {}", transactionId);
 
-        return convertToResponse(savedTransaction);
+        return convertToTransactionResponse(savedTransaction);
     }
 
     /**
@@ -100,16 +99,16 @@ public class TransactionService {
      */
     public Optional<TransactionResponse> getTransactionById(String transactionId) {
         return transactionRepository.findByTransactionId(transactionId)
-                .map(this::convertToResponse);
+                .map(this::convertToTransactionResponse);
     }
 
     /**
      * Get all transactions for a store
      */
-    public List<TransactionResponse> getTransactionsByStore(String storeId) {
+    public List<TransactionResponse> getTransactionsByStoreId(String storeId) {
         return transactionRepository.findByStoreIdOrderByTransactionTimestampDesc(storeId)
                 .stream()
-                .map(this::convertToResponse)
+                .map(this::convertToTransactionResponse)
                 .collect(Collectors.toList());
     }
 
@@ -119,7 +118,7 @@ public class TransactionService {
     public List<TransactionResponse> getTransactionsByCustomer(String customerId) {
         return transactionRepository.findByCustomerIdOrderByTransactionTimestampDesc(customerId)
                 .stream()
-                .map(this::convertToResponse)
+                .map(this::convertToTransactionResponse)
                 .collect(Collectors.toList());
     }
 
@@ -129,7 +128,7 @@ public class TransactionService {
     public List<TransactionResponse> getTransactionsByTill(String tillId) {
         return transactionRepository.findByTillIdOrderByTransactionTimestampDesc(tillId)
                 .stream()
-                .map(this::convertToResponse)
+                .map(this::convertToTransactionResponse)
                 .collect(Collectors.toList());
     }
 
@@ -139,7 +138,7 @@ public class TransactionService {
     public List<TransactionResponse> getTransactionsByDateRange(ZonedDateTime startDate, ZonedDateTime endDate) {
         return transactionRepository.findTransactionsByDateRange(startDate, endDate)
                 .stream()
-                .map(this::convertToResponse)
+                .map(this::convertToTransactionResponse)
                 .collect(Collectors.toList());
     }
 
@@ -182,7 +181,7 @@ public class TransactionService {
     /**
      * Convert entity to response DTO
      */
-    private TransactionResponse convertToResponse(TransactionEntity entity) {
+    private TransactionResponse convertToTransactionResponse(TransactionEntity entity) {
         TransactionResponse response = new TransactionResponse(
                 entity.getTransactionId(),
                 entity.getCustomerId(),
