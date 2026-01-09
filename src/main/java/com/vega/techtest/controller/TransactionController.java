@@ -406,7 +406,7 @@ public class TransactionController {
             int totalTransactions = transactions.size();
             BigDecimal totalAmount = transactions.stream()
                     .map(TransactionResponse::getTotalAmount)
-                    .reduce(BigDecimal.ONE, BigDecimal::add);
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
 
             BigDecimal averageAmount = calculateTotalAmount(totalAmount, totalTransactions);
 
