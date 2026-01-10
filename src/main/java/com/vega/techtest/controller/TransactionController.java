@@ -21,7 +21,6 @@ import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.math.BigDecimal;
 
 @RestController
@@ -34,7 +33,7 @@ public class TransactionController {
     private final MeterRegistry meterRegistry;
 
     // Counters
-    private final Counter transactionSubmissionCounter;
+    private final Counter transactionRestSubmissionCounter;
     private final Counter transactionRetrievalCounter;
     private final Counter transactionErrorCounter;
 
@@ -53,7 +52,7 @@ public class TransactionController {
         this.meterRegistry = meterRegistry;
 
         // Initialize counters
-        this.transactionSubmissionCounter = Counter.builder("transaction_submissions_total")
+        this.transactionRestSubmissionCounter = Counter.builder("transaction_submissions_via_api")
                 .description("Total number of transaction submissions via REST API")
                 .register(meterRegistry);
         this.transactionRetrievalCounter = Counter.builder("transaction_retrievals_total")
@@ -96,7 +95,7 @@ public class TransactionController {
             TransactionResponse response = transactionService.processTransaction(request);
 
             // Record metrics
-            transactionSubmissionCounter.increment();
+            transactionRestSubmissionCounter.increment();
             sample.stop(transactionSubmissionTimer);
 
             // Record transaction amount and item count
@@ -333,7 +332,7 @@ public class TransactionController {
             ));
 
             TransactionResponse response = transactionService.processTransaction(request);
-            transactionSubmissionCounter.increment();
+            transactionRestSubmissionCounter.increment();
             sample.stop(transactionSubmissionTimer);
 
             // Record metrics for sample transaction
