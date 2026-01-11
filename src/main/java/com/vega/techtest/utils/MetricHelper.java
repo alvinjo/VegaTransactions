@@ -33,13 +33,13 @@ public class MetricHelper {
         ),
 
         TRANSACTION_RETRIEVALS(
-                "transaction_retrievals_total",
+                "transaction_retrievals",
                 "Total number of transaction retrievals via REST API",
                 null
         ),
 
         TRANSACTION_ERRORS(
-                "transaction_errors_total",
+                "transaction_errors",
                 "Time taken to process transaction submissions",
                 null
         ),
