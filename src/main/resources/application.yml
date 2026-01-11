@@ -26,6 +26,14 @@ spring:
     user: ${spring.datasource.username}
     password: ${spring.datasource.password}
 
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: process-transaction
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+
 management:
   endpoints:
     web:
