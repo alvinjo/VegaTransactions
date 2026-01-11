@@ -6,6 +6,7 @@ import com.vega.techtest.domain.TransactionInput;
 import com.vega.techtest.entity.TransactionEntity;
 import com.vega.techtest.entity.TransactionItemEntity;
 import com.vega.techtest.repository.TransactionRepository;
+import io.micrometer.common.util.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +40,9 @@ public class TransactionService {
         logger.info("Processing transaction request for customerId: {}, storeId {}, tillId {}", input.getCustomerId(), input.getStoreId(), input.getTillId());
 
         // Generate transaction ID if not provided
-        String transactionId = generateTransactionId();
+        if (StringUtils.isEmpty(input.getTransactionId())){
+            input.setTransactionId(generateTransactionId());
+        }
 
         // Set timestamp if not provided
         if (input.getTimestamp() == null) {
@@ -51,7 +54,7 @@ public class TransactionService {
 
         // Create transaction entity
         TransactionEntity transaction = new TransactionEntity(
-                transactionId,
+                input.getTransactionId(),
                 input.getCustomerId(),
                 input.getStoreId(),
                 input.getTillId(),
@@ -80,7 +83,7 @@ public class TransactionService {
 
         // Save transaction
         TransactionEntity savedTransaction = transactionRepository.save(transaction);
-        logger.info("Successfully saved transaction: {}", transactionId);
+        logger.info("Successfully saved transaction: {}", savedTransaction.getTransactionId());
 
         return convertToTransactionResponse(savedTransaction);
     }

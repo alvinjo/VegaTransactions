@@ -13,6 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 public class TransactionInput {
 
+    private String transactionId;
     private String customerId;
     private String storeId;
     private String tillId;
