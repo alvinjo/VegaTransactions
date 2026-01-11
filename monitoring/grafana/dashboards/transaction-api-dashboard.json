@@ -850,8 +850,10 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "clamp_max((1 - (rate(transaction_errors_total{job=\"tech-test-app\"}[5m]) / (rate(transaction_submissions_total{job=\"tech-test-app\"}[5m]) + rate(transaction_retrievals_total{job=\"tech-test-app\"}[5m]) + 0.0001))) * 100, 100)",
+          "editorMode": "code",
+          "expr": "clamp_max(\r\n  (\r\n    1 - (\r\n      sum(rate(transaction_errors_total{job=\"tech-test-app\"}[5m]))\r\n      /\r\n      (\r\n        sum(rate(transaction_submissions_via_api_total{job=\"tech-test-app\"}[5m]))\r\n        + sum(rate(transaction_submissions_via_queue_total{job=\"tech-test-app\"}[5m]))\r\n        + sum(rate(transaction_retrievals_total{job=\"tech-test-app\"}[5m]))\r\n        + 0.0001\r\n      )\r\n    )\r\n  ) * 100,\r\n  100\r\n)\r\n",
           "legendFormat": "Success Rate %",
+          "range": true,
           "refId": "A"
         }
       ],
