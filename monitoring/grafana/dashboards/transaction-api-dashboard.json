@@ -587,8 +587,10 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "rate(transaction_submissions_total{job=\"tech-test-app\"}[5m]) + rate(transaction_retrievals_total{job=\"tech-test-app\"}[5m])",
+          "editorMode": "code",
+          "expr": "rate(transaction_submissions_via_api_total{job=\"tech-test-app\"}[5m])\r\n+ rate(transaction_submissions_via_queue_total{job=\"tech-test-app\"}[5m])\r\n+ rate(transaction_retrievals_total{job=\"tech-test-app\"}[5m])\r\n",
           "legendFormat": "Success",
+          "range": true,
           "refId": "A"
         },
         {
