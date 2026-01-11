@@ -52,7 +52,7 @@ public class TransactionController {
         this.metricHelper = metricHelper;
 
         // Initialize counters
-        this.transactionRestSubmissionCounter = metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_SUBMISSIONS_API);
+        this.transactionRestSubmissionCounter = metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_SUBMISSIONS_VIA_API);
         this.transactionRetrievalCounter = metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_RETRIEVALS);
         this.transactionErrorCounter = metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_ERRORS);
 

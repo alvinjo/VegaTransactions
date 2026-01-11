@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class MetricHelper {
 
+    // Timer metric name and description constants for use with the @Timed annotation (string must be constant).
     public static final String CONST_TRANSACTION_SUBMISSION_DURATION = "transaction_submission_duration";
     public static final String CONST_TRANSACTION_SUBMISSION_DURATION_DESCRIPTION = "Time taken to process transaction submissions";
     public static final String CONST_TRANSACTION_RETRIEVAL_DURATION = "transaction_retrieval_duration";
@@ -26,9 +27,15 @@ public class MetricHelper {
     @Getter
     public enum Metric {
 
-        TRANSACTION_SUBMISSIONS_API(
+        TRANSACTION_SUBMISSIONS_VIA_API(
                 "transaction_submissions_via_api",
                 "Total number of transaction submissions via REST API",
+                null
+        ),
+
+        TRANSACTION_SUBMISSIONS_VIA_QUEUE(
+                "transaction_submissions_via_queue",
+                "Total number of transaction submissions via event queue",
                 null
         ),
 
