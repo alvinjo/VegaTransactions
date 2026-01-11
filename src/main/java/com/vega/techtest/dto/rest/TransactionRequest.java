@@ -1,4 +1,4 @@
-package com.vega.techtest.dto;
+package com.vega.techtest.dto.rest;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,13 +25,13 @@ public class TransactionRequest {
 
     private List<TransactionItemRequest> items;
 
-    public TransactionRequest(String customerId, String storeId,
-                              String tillId, String paymentMethod, BigDecimal totalAmount) {
-        this.customerId = customerId;
-        this.storeId = storeId;
-        this.tillId = tillId;
-        this.paymentMethod = paymentMethod;
-        this.totalAmount = totalAmount;
-        this.timestamp = ZonedDateTime.now();
-    }
+//    public TransactionRequest(String customerId, String storeId,
+//                              String tillId, String paymentMethod, BigDecimal totalAmount) {
+//        this.customerId = customerId;
+//        this.storeId = storeId;
+//        this.tillId = tillId;
+//        this.paymentMethod = paymentMethod;
+//        this.totalAmount = totalAmount;
+//        this.timestamp = ZonedDateTime.now();
+//    }
 }

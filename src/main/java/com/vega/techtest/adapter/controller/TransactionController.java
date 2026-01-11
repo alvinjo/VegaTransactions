@@ -1,15 +1,15 @@
-package com.vega.techtest.controller;
+package com.vega.techtest.adapter.controller;
 
-import static com.vega.techtest.utils.Calculator.calculateAverageAmount;
-
-import com.vega.techtest.dto.TransactionRequest;
-import com.vega.techtest.dto.TransactionResponse;
+import com.vega.techtest.adapter.mapper.TransactionMapper;
+import com.vega.techtest.domain.TransactionInput;
+import com.vega.techtest.domain.TransactionItem;
+import com.vega.techtest.dto.rest.TransactionRequest;
+import com.vega.techtest.dto.rest.TransactionResponse;
 import com.vega.techtest.service.TransactionService;
 import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.DistributionSummary;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
-import io.micrometer.core.instrument.DistributionSummary;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,11 +17,13 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.math.BigDecimal;
+
+import static com.vega.techtest.utils.Calculator.calculateAverageAmount;
 
 @RestController
 @RequestMapping("/api/transactions")
@@ -30,6 +32,7 @@ public class TransactionController {
     private static final Logger logger = LoggerFactory.getLogger(TransactionController.class);
 
     private final TransactionService transactionService;
+    private final TransactionMapper transactionMapper;
     private final MeterRegistry meterRegistry;
 
     // Counters
@@ -46,9 +49,10 @@ public class TransactionController {
     private final DistributionSummary transactionItemCountSummary;
 
     @Autowired
-    public TransactionController(TransactionService transactionService,
+    public TransactionController(TransactionService transactionService, TransactionMapper transactionMapper,
                                  MeterRegistry meterRegistry) {
         this.transactionService = transactionService;
+        this.transactionMapper = transactionMapper;
         this.meterRegistry = meterRegistry;
 
         // Initialize counters
@@ -92,7 +96,8 @@ public class TransactionController {
         try {
             logger.info("Received transaction submission from till: {}", request.getTillId());
 
-            TransactionResponse response = transactionService.processTransaction(request);
+            TransactionInput transactionInput = transactionMapper.convert(request);
+            TransactionResponse response = transactionService.processTransaction(transactionInput);
 
             // Record metrics
             transactionRestSubmissionCounter.increment();
@@ -315,23 +320,23 @@ public class TransactionController {
 
         try {
             // Create a sample supermarket transaction
-            TransactionRequest request = new TransactionRequest();
-            request.setCustomerId("CUST-" + (int) (Math.random() * 99999));
-            request.setStoreId("STORE-001");
-            request.setTillId("TILL-" + (int) (Math.random() * 10 + 1));
-            request.setPaymentMethod(Math.random() > 0.5 ? "card" : "cash");
-            request.setTotalAmount(new java.math.BigDecimal("7.69"));
-            request.setCurrency("GBP");
-            request.setTimestamp(ZonedDateTime.now());
+            TransactionInput input = new TransactionInput();
+            input.setCustomerId("CUST-" + (int) (Math.random() * 99999));
+            input.setStoreId("STORE-001");
+            input.setTillId("TILL-" + (int) (Math.random() * 10 + 1));
+            input.setPaymentMethod(Math.random() > 0.5 ? "card" : "cash");
+            input.setTotalAmount(new java.math.BigDecimal("7.69"));
+            input.setCurrency("GBP");
+            input.setTimestamp(ZonedDateTime.now());
 
             // Add sample items
-            request.setItems(List.of(
-                    new com.vega.techtest.dto.TransactionItemRequest("Milk", "MILK001", new java.math.BigDecimal("2.50"), 1, "Dairy"),
-                    new com.vega.techtest.dto.TransactionItemRequest("Bread", "BREAD001", new java.math.BigDecimal("1.20"), 1, "Bakery"),
-                    new com.vega.techtest.dto.TransactionItemRequest("Coffee", "COFFEE001", new java.math.BigDecimal("3.99"), 1, "Beverages")
+            input.setItems(List.of(
+                    new TransactionItem("Milk", "MILK001", new java.math.BigDecimal("2.50"), 1, "Dairy"),
+                    new TransactionItem("Bread", "BREAD001", new java.math.BigDecimal("1.20"), 1, "Bakery"),
+                    new TransactionItem("Coffee", "COFFEE001", new java.math.BigDecimal("3.99"), 1, "Beverages")
             ));
 
-            TransactionResponse response = transactionService.processTransaction(request);
+            TransactionResponse response = transactionService.processTransaction(input);
             transactionRestSubmissionCounter.increment();
             sample.stop(transactionSubmissionTimer);
 

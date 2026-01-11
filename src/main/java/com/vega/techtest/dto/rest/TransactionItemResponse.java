@@ -1,30 +1,33 @@
-package com.vega.techtest.dto;
+package com.vega.techtest.dto.rest;
 
 import java.math.BigDecimal;
 
-public class TransactionItemRequest {
+public class TransactionItemResponse {
 
     private String productName;
     private String productCode;
     private BigDecimal unitPrice;
     private Integer quantity;
+    private BigDecimal totalPrice;
     private String category;
 
     // Constructors
-    public TransactionItemRequest() {
+    public TransactionItemResponse() {
     }
 
-    public TransactionItemRequest(String productName, String productCode,
-                                  BigDecimal unitPrice, Integer quantity) {
+    public TransactionItemResponse(String productName, String productCode,
+                                   BigDecimal unitPrice, Integer quantity, BigDecimal totalPrice) {
         this.productName = productName;
         this.productCode = productCode;
         this.unitPrice = unitPrice;
         this.quantity = quantity;
+        this.totalPrice = totalPrice;
     }
 
-    public TransactionItemRequest(String productName, String productCode,
-                                  BigDecimal unitPrice, Integer quantity, String category) {
-        this(productName, productCode, unitPrice, quantity);
+    public TransactionItemResponse(String productName, String productCode,
+                                   BigDecimal unitPrice, Integer quantity, BigDecimal totalPrice,
+                                   String category) {
+        this(productName, productCode, unitPrice, quantity, totalPrice);
         this.category = category;
     }
 
@@ -59,6 +62,14 @@ public class TransactionItemRequest {
 
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
+    }
+
+    public BigDecimal getTotalPrice() {
+        return totalPrice;
+    }
+
+    public void setTotalPrice(BigDecimal totalPrice) {
+        this.totalPrice = totalPrice;
     }
 
     public String getCategory() {

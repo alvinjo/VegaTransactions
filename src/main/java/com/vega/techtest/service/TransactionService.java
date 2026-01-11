@@ -1,8 +1,8 @@
 package com.vega.techtest.service;
 
-import com.vega.techtest.dto.TransactionRequest;
-import com.vega.techtest.dto.TransactionResponse;
-import com.vega.techtest.dto.TransactionItemResponse;
+import com.vega.techtest.dto.rest.TransactionResponse;
+import com.vega.techtest.dto.rest.TransactionItemResponse;
+import com.vega.techtest.domain.TransactionInput;
 import com.vega.techtest.entity.TransactionEntity;
 import com.vega.techtest.entity.TransactionItemEntity;
 import com.vega.techtest.repository.TransactionRepository;
@@ -35,36 +35,36 @@ public class TransactionService {
      * Process and save a new transaction from the legacy REST API
      */
     @Transactional
-    public TransactionResponse processTransaction(TransactionRequest request) {
-        logger.info("Processing transaction request for customerId:{}, storeId{}, tillId{}", request.getCustomerId(), request.getStoreId(), request.getTillId());
+    public TransactionResponse processTransaction(TransactionInput input) {
+        logger.info("Processing transaction request for customerId: {}, storeId {}, tillId {}", input.getCustomerId(), input.getStoreId(), input.getTillId());
 
         // Generate transaction ID if not provided
         String transactionId = generateTransactionId();
 
         // Set timestamp if not provided
-        if (request.getTimestamp() == null) {
-            request.setTimestamp(ZonedDateTime.now());
+        if (input.getTimestamp() == null) {
+            input.setTimestamp(ZonedDateTime.now());
         }
 
         // Validate request
-        validateTransactionRequest(request);
+        validateTransactionInput(input);
 
         // Create transaction entity
         TransactionEntity transaction = new TransactionEntity(
                 transactionId,
-                request.getCustomerId(),
-                request.getStoreId(),
-                request.getTillId(),
-                request.getPaymentMethod(),
-                request.getTotalAmount()
+                input.getCustomerId(),
+                input.getStoreId(),
+                input.getTillId(),
+                input.getPaymentMethod(),
+                input.getTotalAmount()
         );
 
-        transaction.setCurrency(request.getCurrency());
-        transaction.setTransactionTimestamp(request.getTimestamp());
+        transaction.setCurrency(input.getCurrency());
+        transaction.setTransactionTimestamp(input.getTimestamp());
 
         // Create transaction items if provided
-        if (request.getItems() != null && !request.getItems().isEmpty()) {
-            List<TransactionItemEntity> items = request.getItems().stream()
+        if (input.getItems() != null && !input.getItems().isEmpty()) {
+            List<TransactionItemEntity> items = input.getItems().stream()
                     .map(itemRequest -> new TransactionItemEntity(
                             transaction,
                             itemRequest.getProductName(),
@@ -143,28 +143,28 @@ public class TransactionService {
     /**
      * Validate transaction request
      */
-    private void validateTransactionRequest(TransactionRequest request) {
-        if (request.getStoreId() == null || request.getStoreId().trim().isEmpty()) {
+    private void validateTransactionInput(TransactionInput input) {
+        if (input.getStoreId() == null || input.getStoreId().trim().isEmpty()) {
             throw new IllegalArgumentException("Store ID is required");
         }
 
-        if (request.getPaymentMethod() == null || request.getPaymentMethod().trim().isEmpty()) {
+        if (input.getPaymentMethod() == null || input.getPaymentMethod().trim().isEmpty()) {
             throw new IllegalArgumentException("Payment method is required");
         }
 
-        if (request.getTotalAmount() == null || request.getTotalAmount().compareTo(BigDecimal.ZERO) <= 0) {
+        if (input.getTotalAmount() == null || input.getTotalAmount().compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Total amount must be greater than zero");
         }
 
         // Validate items if provided
-        if (request.getItems() != null) {
-            BigDecimal calculatedTotal = request.getItems().stream()
+        if (input.getItems() != null) {
+            BigDecimal calculatedTotal = input.getItems().stream()
                     .map(item -> item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-            if (calculatedTotal.compareTo(request.getTotalAmount()) != 0) {
+            if (calculatedTotal.compareTo(input.getTotalAmount()) != 0) {
                 logger.warn("Calculated total ({}) doesn't match provided total ({})",
-                        calculatedTotal, request.getTotalAmount());
+                        calculatedTotal, input.getTotalAmount());
             }
         }
     }

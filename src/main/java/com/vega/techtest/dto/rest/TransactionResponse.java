@@ -1,4 +1,4 @@
-package com.vega.techtest.dto;
+package com.vega.techtest.dto.rest;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
