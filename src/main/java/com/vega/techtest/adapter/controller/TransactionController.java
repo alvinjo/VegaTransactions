@@ -10,8 +10,6 @@ import com.vega.techtest.utils.MetricHelper;
 import io.micrometer.core.annotation.Timed;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.DistributionSummary;
-import io.micrometer.core.instrument.MeterRegistry;
-import io.micrometer.core.instrument.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +34,6 @@ public class TransactionController {
 
     private final TransactionService transactionService;
     private final TransactionMapper transactionMapper;
-//    private final MeterRegistry meterRegistry;
     private final MetricHelper metricHelper;
 
     // Counters
@@ -44,30 +41,20 @@ public class TransactionController {
     private final Counter transactionRetrievalCounter;
     private final Counter transactionErrorCounter;
 
-    // Timers
-//    private final Timer transactionSubmissionTimer;
-//    private final Timer transactionRetrievalTimer;
-
     // Distribution summaries
     private final DistributionSummary transactionAmountSummary;
     private final DistributionSummary transactionItemCountSummary;
 
     @Autowired
-    public TransactionController(TransactionService transactionService, TransactionMapper transactionMapper,
-                                 MeterRegistry meterRegistry, MetricHelper metricHelper) {
+    public TransactionController(TransactionService transactionService, TransactionMapper transactionMapper, MetricHelper metricHelper) {
         this.transactionService = transactionService;
         this.transactionMapper = transactionMapper;
-//        this.meterRegistry = meterRegistry;
         this.metricHelper = metricHelper;
 
         // Initialize counters
         this.transactionRestSubmissionCounter = metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_SUBMISSIONS_API);
         this.transactionRetrievalCounter = metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_RETRIEVALS);
         this.transactionErrorCounter = metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_ERRORS);
-
-        // Initialize timers
-//        this.transactionSubmissionTimer = metricHelper.buildTimer(MetricHelper.Metric.TRANSACTION_SUBMISSION_DURATION);
-//        this.transactionRetrievalTimer = metricHelper.buildTimer(MetricHelper.Metric.TRANSACTION_RETRIEVAL_DURATION);
 
         // Initialize distribution summaries
         this.transactionAmountSummary = metricHelper.buildDistributionSummary(MetricHelper.Metric.TRANSACTION_AMOUNT);
@@ -82,7 +69,6 @@ public class TransactionController {
     @Timed(value = MetricHelper.CONST_TRANSACTION_SUBMISSION_DURATION, description = CONST_TRANSACTION_SUBMISSION_DURATION_DESCRIPTION)
     @PostMapping("/submit")
     public ResponseEntity<Map<String, Object>> submitTransaction(@RequestBody TransactionRequest request) {
-//        Timer.Sample sample = Timer.start(meterRegistry);
 
         try {
             logger.info("Received transaction submission from till: {}", request.getTillId());
@@ -92,7 +78,6 @@ public class TransactionController {
 
             // Record metrics
             transactionRestSubmissionCounter.increment();
-//            sample.stop(transactionSubmissionTimer);
 
             // Record transaction amount and item count
             transactionAmountSummary.record(response.getTotalAmount().doubleValue());
@@ -115,7 +100,6 @@ public class TransactionController {
         } catch (IllegalArgumentException e) {
             logger.warn("Invalid transaction request: {}", e.getMessage());
             transactionErrorCounter.increment();
-//            sample.stop(transactionSubmissionTimer);
 
             return ResponseEntity.badRequest().body(Map.of(
                     "status", "error",
@@ -125,7 +109,6 @@ public class TransactionController {
         } catch (Exception e) {
             logger.error("Error processing transaction", e);
             transactionErrorCounter.increment();
-//            sample.stop(transactionSubmissionTimer);
 
             return ResponseEntity.internalServerError().body(Map.of(
                     "status", "error",
@@ -141,12 +124,10 @@ public class TransactionController {
     @Timed(value = CONST_TRANSACTION_RETRIEVAL_DURATION, description = CONST_TRANSACTION_RETRIEVAL_DURATION_DESCRIPTION)
     @GetMapping("/{transactionId}")
     public ResponseEntity<Object> getTransaction(@PathVariable String transactionId) {
-//        Timer.Sample sample = Timer.start(meterRegistry);
 
         try {
             Optional<TransactionResponse> transaction = transactionService.getTransactionById(transactionId);
             transactionRetrievalCounter.increment();
-//            sample.stop(transactionRetrievalTimer);
 
             if (transaction.isPresent()) {
                 return ResponseEntity.ok(transaction.get());
@@ -156,7 +137,6 @@ public class TransactionController {
         } catch (Exception e) {
             logger.error("Error retrieving transaction: {}", transactionId, e);
             transactionErrorCounter.increment();
-//            sample.stop(transactionRetrievalTimer);
 
             return ResponseEntity.internalServerError().body(Map.of(
                     "status", "error",
@@ -172,12 +152,10 @@ public class TransactionController {
     @Timed(value = CONST_TRANSACTION_RETRIEVAL_DURATION, description = CONST_TRANSACTION_RETRIEVAL_DURATION_DESCRIPTION)
     @GetMapping("/store/{storeId}")
     public ResponseEntity<Object> getTransactionsByStore(@PathVariable String storeId) {
-//        Timer.Sample sample = Timer.start(meterRegistry);
 
         try {
             List<TransactionResponse> transactions = transactionService.getTransactionsByStoreId(storeId);
             transactionRetrievalCounter.increment();
-//            sample.stop(transactionRetrievalTimer);
 
             return ResponseEntity.ok(Map.of(
                     "storeId", storeId,
@@ -187,7 +165,6 @@ public class TransactionController {
         } catch (Exception e) {
             logger.error("Error retrieving transactions for store: {}", storeId, e);
             transactionErrorCounter.increment();
-//            sample.stop(transactionRetrievalTimer);
 
             return ResponseEntity.internalServerError().body(Map.of(
                     "status", "error",
@@ -203,12 +180,10 @@ public class TransactionController {
     @Timed(value = CONST_TRANSACTION_RETRIEVAL_DURATION, description = CONST_TRANSACTION_RETRIEVAL_DURATION_DESCRIPTION)
     @GetMapping("/customer/{customerId}")
     public ResponseEntity<Object> getTransactionsByCustomer(@PathVariable String customerId) {
-//        Timer.Sample sample = Timer.start(meterRegistry);
 
         try {
             List<TransactionResponse> transactions = transactionService.getTransactionsByCustomer(customerId);
             transactionRetrievalCounter.increment();
-//            sample.stop(transactionRetrievalTimer);
 
             return ResponseEntity.ok(Map.of(
                     "customerId", customerId,
@@ -218,7 +193,6 @@ public class TransactionController {
         } catch (Exception e) {
             logger.error("Error retrieving transactions for customer: {}", customerId, e);
             transactionErrorCounter.increment();
-//            sample.stop(transactionRetrievalTimer);
 
             return ResponseEntity.internalServerError().body(Map.of(
                     "status", "error",
@@ -234,12 +208,10 @@ public class TransactionController {
     @Timed(value = CONST_TRANSACTION_RETRIEVAL_DURATION, description = CONST_TRANSACTION_RETRIEVAL_DURATION_DESCRIPTION)
     @GetMapping("/till/{tillId}")
     public ResponseEntity<Object> getTransactionsByTill(@PathVariable String tillId) {
-//        Timer.Sample sample = Timer.start(meterRegistry);
 
         try {
             List<TransactionResponse> transactions = transactionService.getTransactionsByTill(tillId);
             transactionRetrievalCounter.increment();
-//            sample.stop(transactionRetrievalTimer);
 
             return ResponseEntity.ok(Map.of(
                     "tillId", tillId,
@@ -249,7 +221,6 @@ public class TransactionController {
         } catch (Exception e) {
             logger.error("Error retrieving transactions for till: {}", tillId, e);
             transactionErrorCounter.increment();
-//            sample.stop(transactionRetrievalTimer);
 
             return ResponseEntity.internalServerError().body(Map.of(
                     "status", "error",
@@ -267,12 +238,10 @@ public class TransactionController {
     public ResponseEntity<Object> getTransactionsByDateRange(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime endDate) {
-//        Timer.Sample sample = Timer.start(meterRegistry);
 
         try {
             List<TransactionResponse> transactions = transactionService.getTransactionsByDateRange(startDate, endDate);
             transactionRetrievalCounter.increment();
-//            sample.stop(transactionRetrievalTimer);
 
             return ResponseEntity.ok(Map.of(
                     "startDate", startDate,
@@ -283,7 +252,6 @@ public class TransactionController {
         } catch (Exception e) {
             logger.error("Error retrieving transactions by date range", e);
             transactionErrorCounter.increment();
-//            sample.stop(transactionRetrievalTimer);
 
             return ResponseEntity.internalServerError().body(Map.of(
                     "status", "error",
@@ -299,7 +267,6 @@ public class TransactionController {
     @Timed(value = MetricHelper.CONST_TRANSACTION_SUBMISSION_DURATION, description = CONST_TRANSACTION_SUBMISSION_DURATION_DESCRIPTION)
     @PostMapping("/sample")
     public ResponseEntity<Map<String, Object>> createSampleTransaction() {
-//        Timer.Sample sample = Timer.start(meterRegistry);
 
         try {
             // Create a sample supermarket transaction
@@ -321,7 +288,6 @@ public class TransactionController {
 
             TransactionResponse response = transactionService.processTransaction(input);
             transactionRestSubmissionCounter.increment();
-//            sample.stop(transactionSubmissionTimer);
 
             // Record metrics for sample transaction
             transactionAmountSummary.record(response.getTotalAmount().doubleValue());
@@ -338,7 +304,6 @@ public class TransactionController {
         } catch (Exception e) {
             logger.error("Error creating sample transaction", e);
             transactionErrorCounter.increment();
-//            sample.stop(transactionSubmissionTimer);
 
             return ResponseEntity.internalServerError().body(Map.of(
                     "status", "error",
@@ -367,7 +332,6 @@ public class TransactionController {
     @Timed(value = CONST_TRANSACTION_RETRIEVAL_DURATION, description = CONST_TRANSACTION_RETRIEVAL_DURATION_DESCRIPTION)
     @GetMapping("/stats/{storeId}")
     public ResponseEntity<Map<String, Object>> getTransactionStats(@PathVariable String storeId) {
-//        Timer.Sample sample = Timer.start(meterRegistry);
 
         try {
             logger.info("Calculating transaction statistics for store: {}", storeId);
@@ -397,7 +361,6 @@ public class TransactionController {
                     storeId, totalTransactions, totalAmount, averageAmount);
 
             transactionRetrievalCounter.increment();
-//            sample.stop(transactionRetrievalTimer);
 
             return ResponseEntity.ok(Map.of(
                     "storeId", storeId,
@@ -410,7 +373,6 @@ public class TransactionController {
         } catch (Exception e) {
             logger.error("Error calculating transaction statistics for store: {}", storeId, e);
             transactionErrorCounter.increment();
-//            sample.stop(transactionRetrievalTimer);
 
             return ResponseEntity.internalServerError().body(Map.of(
                     "status", "error",
