@@ -20,6 +20,8 @@ TODO
 diagram the adapters converting via mapper to input object 
 processTransaction service method should return domain obj instead of response DTO
 java docs for helper classes, any new class
+finish tests
+
 
 specific imports?
 mapper componentModel?
