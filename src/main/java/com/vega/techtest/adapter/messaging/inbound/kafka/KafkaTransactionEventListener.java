@@ -1,6 +1,5 @@
 package com.vega.techtest.adapter.messaging.inbound.kafka;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vega.techtest.adapter.mapper.TransactionMapper;
 import com.vega.techtest.adapter.messaging.inbound.TransactionEventListener;
@@ -32,25 +31,20 @@ public class KafkaTransactionEventListener implements TransactionEventListener {
     }
 
     @KafkaListener(topics = "transactions")
-    public void processTransaction(String event) {
-        try {
-            KafkaTransactionEvent kafkaEvent = objectMapper.readValue(event, KafkaTransactionEvent.class);
+    public void processTransaction(String event) throws Exception {
 
-            log.debug("Processing transaction from queue with eventId {}, eventType {}, source {}",
-                    kafkaEvent.getEventId(), kafkaEvent.getEventType(), kafkaEvent.getSource());
+        KafkaTransactionEvent kafkaEvent = objectMapper.readValue(event, KafkaTransactionEvent.class);
 
-            TransactionInput transactionInput = transactionMapper.convert(kafkaEvent.getData());
+        log.debug("Processing transaction from queue with eventId {}, eventType {}, source {}",
+                kafkaEvent.getEventId(), kafkaEvent.getEventType(), kafkaEvent.getSource());
 
-            transactionService.processTransaction(transactionInput);
+        TransactionInput transactionInput = transactionMapper.convert(kafkaEvent.getData());
 
-            metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_SUBMISSIONS_VIA_QUEUE).increment();
+        transactionService.processTransaction(transactionInput);
 
-        } catch (JsonProcessingException e) {
-            log.error("Failed to parse transaction event {}", event, e);
-            //send to dlq
-        } catch (Exception ex) {
-            log.error("Failed to process transaction event {}", event, ex);
-        }
+        metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_SUBMISSIONS_VIA_QUEUE).increment();
+
+
     }
 
 }
