@@ -25,13 +25,4 @@ public class TransactionRequest {
 
     private List<TransactionItemRequest> items;
 
-//    public TransactionRequest(String customerId, String storeId,
-//                              String tillId, String paymentMethod, BigDecimal totalAmount) {
-//        this.customerId = customerId;
-//        this.storeId = storeId;
-//        this.tillId = tillId;
-//        this.paymentMethod = paymentMethod;
-//        this.totalAmount = totalAmount;
-//        this.timestamp = ZonedDateTime.now();
-//    }
 }

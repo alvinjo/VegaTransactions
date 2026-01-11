@@ -43,8 +43,6 @@ public class KafkaTransactionEventListener implements TransactionEventListener {
             log.debug("Processing transaction from queue with eventId {}, eventType {}, source {}",
                     kafkaEvent.getEventId(), kafkaEvent.getEventType(), kafkaEvent.getSource());
 
-//            TransactionInput transactionInput = objectMapper.convertValue(kafkaEvent.getData(), TransactionInput.class);
-
             TransactionInput transactionInput = transactionMapper.convert(kafkaEvent.getData());
 
             transactionService.processTransaction(transactionInput);

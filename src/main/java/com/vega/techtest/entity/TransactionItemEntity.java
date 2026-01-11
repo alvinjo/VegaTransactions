@@ -1,9 +1,16 @@
 package com.vega.techtest.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.math.BigDecimal;
 
+@Getter
+@Setter
 @Entity
+@NoArgsConstructor
 @Table(name = "transaction_items")
 public class TransactionItemEntity {
     
@@ -32,10 +39,7 @@ public class TransactionItemEntity {
     
     @Column(name = "category")
     private String category;
-    
-    // Constructors
-    public TransactionItemEntity() {}
-    
+
     public TransactionItemEntity(TransactionEntity transaction, String productName,
                                String productCode, BigDecimal unitPrice, Integer quantity, String category) {
         this.transaction = transaction;
@@ -46,69 +50,5 @@ public class TransactionItemEntity {
         this.category = category;
         this.totalPrice = unitPrice.multiply(BigDecimal.valueOf(quantity));
     }
-    
-    // Getters and Setters
-    public Long getId() {
-        return id;
-    }
-    
-    public void setId(Long id) {
-        this.id = id;
-    }
-    
-    public TransactionEntity getTransaction() {
-        return transaction;
-    }
-    
-    public void setTransaction(TransactionEntity transaction) {
-        this.transaction = transaction;
-    }
-    
-    public String getProductName() {
-        return productName;
-    }
-    
-    public void setProductName(String productName) {
-        this.productName = productName;
-    }
-    
-    public String getProductCode() {
-        return productCode;
-    }
-    
-    public void setProductCode(String productCode) {
-        this.productCode = productCode;
-    }
-    
-    public BigDecimal getUnitPrice() {
-        return unitPrice;
-    }
-    
-    public void setUnitPrice(BigDecimal unitPrice) {
-        this.unitPrice = unitPrice;
-    }
-    
-    public Integer getQuantity() {
-        return quantity;
-    }
-    
-    public void setQuantity(Integer quantity) {
-        this.quantity = quantity;
-    }
-    
-    public BigDecimal getTotalPrice() {
-        return totalPrice;
-    }
-    
-    public void setTotalPrice(BigDecimal totalPrice) {
-        this.totalPrice = totalPrice;
-    }
-    
-    public String getCategory() {
-        return category;
-    }
-    
-    public void setCategory(String category) {
-        this.category = category;
-    }
-} 
+
+}

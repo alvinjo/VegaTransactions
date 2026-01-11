@@ -19,12 +19,4 @@ public class TransactionItemRequest {
     private Integer quantity;
     private String category;
 
-//    public TransactionItemRequest(String productName, String productCode,
-//                                  BigDecimal unitPrice, Integer quantity) {
-//        this.productName = productName;
-//        this.productCode = productCode;
-//        this.unitPrice = unitPrice;
-//        this.quantity = quantity;
-//    }
-
 } 
