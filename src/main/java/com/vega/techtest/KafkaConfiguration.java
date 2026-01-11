@@ -13,9 +13,8 @@ import org.springframework.kafka.support.ExponentialBackOffWithMaxRetries;
 public class KafkaConfiguration {
 
     /**
-     * This error handler will be used by all kafka listeners
      * @param kafkaTemplate Springs kafka producer
-     * @return
+     * @return The default error handler that will be used by all kafka listeners
      */
     @Bean
     public DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<Object, Object> kafkaTemplate) {
