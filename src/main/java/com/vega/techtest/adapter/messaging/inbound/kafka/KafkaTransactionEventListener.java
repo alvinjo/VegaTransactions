@@ -3,11 +3,11 @@ package com.vega.techtest.adapter.messaging.inbound.kafka;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vega.techtest.adapter.mapper.TransactionMapper;
-import com.vega.techtest.dto.messaging.KafkaTransactionEvent;
-import com.vega.techtest.domain.TransactionInput;
 import com.vega.techtest.adapter.messaging.inbound.TransactionEventListener;
+import com.vega.techtest.domain.TransactionInput;
+import com.vega.techtest.dto.messaging.KafkaTransactionEvent;
 import com.vega.techtest.service.TransactionService;
-import io.micrometer.core.instrument.Counter;
+import com.vega.techtest.utils.MetricHelper;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,17 +21,14 @@ public class KafkaTransactionEventListener implements TransactionEventListener {
     private final TransactionService transactionService;
     private final ObjectMapper objectMapper;
     private final TransactionMapper transactionMapper;
-    private final Counter transactionQueueSubmissionCounter;
+    private final MetricHelper metricHelper;
 
     @Autowired
-    public KafkaTransactionEventListener(TransactionService transactionService, ObjectMapper objectMapper, TransactionMapper transactionMapper, MeterRegistry meterRegistry) {
+    public KafkaTransactionEventListener(TransactionService transactionService, ObjectMapper objectMapper, TransactionMapper transactionMapper, MeterRegistry meterRegistry, MetricHelper metricHelper) {
         this.transactionService = transactionService;
         this.objectMapper = objectMapper;
         this.transactionMapper = transactionMapper;
-
-        this.transactionQueueSubmissionCounter = Counter.builder("transaction_submissions_via_queue")
-                .description("Total number of transaction submissions via event queue")
-                .register(meterRegistry);
+        this.metricHelper = metricHelper;
     }
 
     @KafkaListener(topics = "transactions")
@@ -39,17 +36,20 @@ public class KafkaTransactionEventListener implements TransactionEventListener {
         try {
             KafkaTransactionEvent kafkaEvent = objectMapper.readValue(event, KafkaTransactionEvent.class);
 
-
             log.debug("Processing transaction from queue with eventId {}, eventType {}, source {}",
                     kafkaEvent.getEventId(), kafkaEvent.getEventType(), kafkaEvent.getSource());
 
             TransactionInput transactionInput = transactionMapper.convert(kafkaEvent.getData());
 
             transactionService.processTransaction(transactionInput);
-            transactionQueueSubmissionCounter.increment();
+
+            metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_SUBMISSIONS_VIA_QUEUE).increment();
+
         } catch (JsonProcessingException e) {
             log.error("Failed to parse transaction event {}", event, e);
             //send to dlq
+        } catch (Exception ex) {
+            log.error("Failed to process transaction event {}", event, ex);
         }
     }
 
