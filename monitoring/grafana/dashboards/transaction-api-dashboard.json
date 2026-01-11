@@ -88,7 +88,7 @@
         "x": 0,
         "y": 0
       },
-      "id": 16,
+      "id": 17,
       "options": {
         "legend": {
           "calcs": [],
@@ -105,14 +105,14 @@
       "pluginVersion": "12.3.1",
       "targets": [
         {
-          "editorMode": "builder",
-          "expr": "transaction_submission_duration_seconds_max{instance=\"host.docker.internal:8080\"}",
+          "editorMode": "code",
+          "expr": "transaction_retrieval_duration_seconds_max",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Transaction Submission Duration",
+      "title": "Transaction Retrieval Duration",
       "type": "timeseries"
     },
     {
@@ -447,14 +447,53 @@
             "mode": "palette-classic"
           },
           "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
             "hideFrom": {
               "legend": false,
               "tooltip": false,
               "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "mappings": [],
-          "unit": "reqps"
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
         },
         "overrides": []
       },
@@ -464,22 +503,14 @@
         "x": 0,
         "y": 8
       },
-      "id": 5,
+      "id": 16,
       "options": {
         "legend": {
+          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true
         },
-        "pieType": "pie",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "sort": "desc",
         "tooltip": {
           "hideZeros": false,
           "mode": "single",
@@ -489,26 +520,15 @@
       "pluginVersion": "12.3.1",
       "targets": [
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "PBFA97CFB590B2093"
-          },
-          "expr": "rate(transaction_submissions_total{job=\"tech-test-app\"}[5m]) + rate(transaction_retrievals_total{job=\"tech-test-app\"}[5m])",
-          "legendFormat": "Success",
+          "editorMode": "builder",
+          "expr": "transaction_submission_duration_seconds_max{instance=\"host.docker.internal:8080\"}",
+          "legendFormat": "__auto",
+          "range": true,
           "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "PBFA97CFB590B2093"
-          },
-          "expr": "rate(transaction_errors_total{job=\"tech-test-app\"}[5m])",
-          "legendFormat": "Errors",
-          "refId": "B"
         }
       ],
-      "title": "Success vs Error Distribution",
-      "type": "piechart"
+      "title": "Transaction Submission Duration",
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -592,21 +612,15 @@
           "color": {
             "mode": "palette-classic"
           },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
           },
-          "unit": "short"
+          "mappings": [],
+          "unit": "reqps"
         },
         "overrides": []
       },
@@ -616,13 +630,14 @@
         "x": 0,
         "y": 16
       },
-      "id": 7,
+      "id": 5,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "pieType": "pie",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -630,9 +645,12 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
+        "sort": "desc",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
       },
       "pluginVersion": "12.3.1",
       "targets": [
@@ -641,8 +659,8 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "transaction_submissions_total{job=\"tech-test-app\"} + transaction_retrievals_total{job=\"tech-test-app\"}",
-          "legendFormat": "Total Success",
+          "expr": "rate(transaction_submissions_total{job=\"tech-test-app\"}[5m]) + rate(transaction_retrievals_total{job=\"tech-test-app\"}[5m])",
+          "legendFormat": "Success",
           "refId": "A"
         },
         {
@@ -650,13 +668,13 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "transaction_errors_total{job=\"tech-test-app\"}",
-          "legendFormat": "Total Errors",
+          "expr": "rate(transaction_errors_total{job=\"tech-test-app\"}[5m])",
+          "legendFormat": "Errors",
           "refId": "B"
         }
       ],
-      "title": "Total Success vs Errors",
-      "type": "stat"
+      "title": "Success vs Error Distribution",
+      "type": "piechart"
     },
     {
       "datasource": {
@@ -770,40 +788,6 @@
           "color": {
             "mode": "palette-classic"
           },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "showValues": false,
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -813,16 +797,12 @@
                 "value": 0
               },
               {
-                "color": "yellow",
-                "value": 1
-              },
-              {
                 "color": "red",
-                "value": 5
+                "value": 80
               }
             ]
           },
-          "unit": "reqps"
+          "unit": "short"
         },
         "overrides": []
       },
@@ -832,19 +812,23 @@
         "x": 0,
         "y": 24
       },
-      "id": 9,
+      "id": 7,
       "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "single",
-          "sort": "none"
-        }
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
       },
       "pluginVersion": "12.3.1",
       "targets": [
@@ -853,13 +837,22 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "rate(transaction_errors_total{job=\"tech-test-app\"}[5m])",
-          "legendFormat": "Error Rate",
+          "expr": "transaction_submissions_total{job=\"tech-test-app\"} + transaction_retrievals_total{job=\"tech-test-app\"}",
+          "legendFormat": "Total Success",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "transaction_errors_total{job=\"tech-test-app\"}",
+          "legendFormat": "Total Errors",
+          "refId": "B"
         }
       ],
-      "title": "Error Rate Trend",
-      "type": "timeseries"
+      "title": "Total Success vs Errors",
+      "type": "stat"
     },
     {
       "datasource": {
@@ -1006,8 +999,12 @@
                 "value": 0
               },
               {
+                "color": "yellow",
+                "value": 1
+              },
+              {
                 "color": "red",
-                "value": 80
+                "value": 5
               }
             ]
           },
@@ -1021,7 +1018,7 @@
         "x": 0,
         "y": 32
       },
-      "id": 11,
+      "id": 9,
       "options": {
         "legend": {
           "calcs": [],
@@ -1042,39 +1039,12 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "rate(http_server_requests_seconds_count{job=\"tech-test-app\",status=\"200\"}[5m])",
-          "legendFormat": "200 OK - {{uri}}",
+          "expr": "rate(transaction_errors_total{job=\"tech-test-app\"}[5m])",
+          "legendFormat": "Error Rate",
           "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "PBFA97CFB590B2093"
-          },
-          "expr": "rate(http_server_requests_seconds_count{job=\"tech-test-app\",status=\"400\"}[5m])",
-          "legendFormat": "400 Bad Request - {{uri}}",
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "PBFA97CFB590B2093"
-          },
-          "expr": "rate(http_server_requests_seconds_count{job=\"tech-test-app\",status=\"404\"}[5m])",
-          "legendFormat": "404 Not Found - {{uri}}",
-          "refId": "C"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "PBFA97CFB590B2093"
-          },
-          "expr": "rate(http_server_requests_seconds_count{job=\"tech-test-app\",status=\"500\"}[5m])",
-          "legendFormat": "500 Internal Server Error - {{uri}}",
-          "refId": "D"
         }
       ],
-      "title": "HTTP Status Codes Over Time",
+      "title": "Error Rate Trend",
       "type": "timeseries"
     },
     {
@@ -1189,6 +1159,130 @@
           "color": {
             "mode": "palette-classic"
           },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 40
+      },
+      "id": 11,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "rate(http_server_requests_seconds_count{job=\"tech-test-app\",status=\"200\"}[5m])",
+          "legendFormat": "200 OK - {{uri}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "rate(http_server_requests_seconds_count{job=\"tech-test-app\",status=\"400\"}[5m])",
+          "legendFormat": "400 Bad Request - {{uri}}",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "rate(http_server_requests_seconds_count{job=\"tech-test-app\",status=\"404\"}[5m])",
+          "legendFormat": "404 Not Found - {{uri}}",
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "expr": "rate(http_server_requests_seconds_count{job=\"tech-test-app\",status=\"500\"}[5m])",
+          "legendFormat": "500 Internal Server Error - {{uri}}",
+          "refId": "D"
+        }
+      ],
+      "title": "HTTP Status Codes Over Time",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
           "decimals": 2,
           "mappings": [],
           "max": 100,
@@ -1218,7 +1312,7 @@
         "h": 8,
         "w": 6,
         "x": 0,
-        "y": 40
+        "y": 48
       },
       "id": 13,
       "options": {
@@ -1292,7 +1386,7 @@
         "h": 8,
         "w": 6,
         "x": 6,
-        "y": 40
+        "y": 48
       },
       "id": 14,
       "options": {
