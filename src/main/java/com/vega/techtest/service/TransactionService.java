@@ -198,9 +198,9 @@ public class TransactionService {
                             item.getProductCode(),
                             item.getUnitPrice(),
                             item.getQuantity(),
-                            item.getTotalPrice(),
-                            item.getCategory()
-                    ))
+                            item.getCategory(),
+                            item.getTotalPrice()
+                            ))
                     .collect(Collectors.toList());
 
             response.setItems(itemResponses);

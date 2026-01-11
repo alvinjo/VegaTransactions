@@ -17,7 +17,7 @@ public class TransactionItemResponse {
     private String productCode;
     private BigDecimal unitPrice;
     private Integer quantity;
-    private BigDecimal totalPrice;
     private String category;
+    private BigDecimal totalPrice;
 
 }

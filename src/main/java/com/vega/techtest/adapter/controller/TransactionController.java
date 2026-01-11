@@ -37,29 +37,20 @@ public class TransactionController {
     private final MetricHelper metricHelper;
 
     // Counters
-    private final Counter transactionRestSubmissionCounter;
-    private final Counter transactionRetrievalCounter;
-    private final Counter transactionErrorCounter;
+    protected Counter transactionRestSubmissionCounter;
+    protected Counter transactionRetrievalCounter;
+    protected Counter transactionErrorCounter;
 
     // Distribution summaries
-    private final DistributionSummary transactionAmountSummary;
-    private final DistributionSummary transactionItemCountSummary;
+    protected DistributionSummary transactionAmountSummary;
+    protected DistributionSummary transactionItemCountSummary;
 
     @Autowired
     public TransactionController(TransactionService transactionService, TransactionMapper transactionMapper, MetricHelper metricHelper) {
         this.transactionService = transactionService;
         this.transactionMapper = transactionMapper;
         this.metricHelper = metricHelper;
-
-        // Initialize counters
-        this.transactionRestSubmissionCounter = metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_SUBMISSIONS_VIA_API);
-        this.transactionRetrievalCounter = metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_RETRIEVALS);
-        this.transactionErrorCounter = metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_ERRORS);
-
-        // Initialize distribution summaries
-        this.transactionAmountSummary = metricHelper.buildDistributionSummary(MetricHelper.Metric.TRANSACTION_AMOUNT);
-        this.transactionItemCountSummary = metricHelper.buildDistributionSummary(MetricHelper.Metric.TRANSACTION_ITEM_COUNT);
-
+        setupMetrics();
     }
 
     /**
@@ -380,6 +371,18 @@ public class TransactionController {
                     "error", "Internal server error"
             ));
         }
+    }
+
+
+    protected void setupMetrics() {
+        // Initialize counters
+        this.transactionRestSubmissionCounter = metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_SUBMISSIONS_VIA_API);
+        this.transactionRetrievalCounter = metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_RETRIEVALS);
+        this.transactionErrorCounter = metricHelper.buildCounter(MetricHelper.Metric.TRANSACTION_ERRORS);
+
+        // Initialize distribution summaries
+        this.transactionAmountSummary = metricHelper.buildDistributionSummary(MetricHelper.Metric.TRANSACTION_AMOUNT);
+        this.transactionItemCountSummary = metricHelper.buildDistributionSummary(MetricHelper.Metric.TRANSACTION_ITEM_COUNT);
     }
 
 } 
